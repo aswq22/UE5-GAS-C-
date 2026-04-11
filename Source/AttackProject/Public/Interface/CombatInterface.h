@@ -5,7 +5,7 @@
 #include "CoreMinimal.h"
 #include "UObject/Interface.h"
 #include "CombatInterface.generated.h"
-
+class UAnimMontage;
 // This class does not need to be modified.
 UINTERFACE(MinimalAPI,BlueprintType)
 class UCombatInterface : public UInterface
@@ -26,4 +26,6 @@ public:
 	virtual FVector GetCombatSocket();
 	UFUNCTION(BlueprintImplementableEvent,BlueprintCallable)
 	void UpdateTargetFacing(const FVector& Target);
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	UAnimMontage* GetHitReactMontage();
 };

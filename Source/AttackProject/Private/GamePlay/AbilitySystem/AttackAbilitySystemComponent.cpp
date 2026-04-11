@@ -4,6 +4,7 @@
 #include "GamePlay/AbilitySystem/AttackAbilitySystemComponent.h"
 #include "AttackGameTags.h"
 #include "GamePlay/Abilities/AttackGameplayAbility.h"
+#include "Character/BaseCharacter.h"
 void UAttackAbilitySystemComponent::AbilityActorInfoSet()
 {
 	/*
@@ -44,10 +45,10 @@ void UAttackAbilitySystemComponent::ServerApplyGameplayEffectToSelf_Implementati
 /*
 Character调用该函数，TArray<TSubclassOf<UGameplayAbility>被角色类拥有
 */
-void UAttackAbilitySystemComponent::AddCharacterAbiilties(const TArray<TSubclassOf<UGameplayAbility>>& StartupAbilities)
+void UAttackAbilitySystemComponent::AddCharacterAbiilties(const TArray<FStartupAbilityData>& StartupAbilities)
 {
-	for (const TSubclassOf<UGameplayAbility> AbitityClass : StartupAbilities) {
-		FGameplayAbilitySpec AbilitySpec = FGameplayAbilitySpec(AbitityClass, 1.f);
+	for (const FStartupAbilityData &AbitityData : StartupAbilities) {
+		FGameplayAbilitySpec AbilitySpec = FGameplayAbilitySpec(AbitityData.AbilityClass, AbitityData.AbilityLevel);
 		if (const UAttackGameplayAbility* AttackAbility = Cast<UAttackGameplayAbility>(AbilitySpec.Ability)) {
 			AbilitySpec.DynamicAbilityTags.AddTag(AttackAbility->StartupInputTag);
 			GiveAbility(AbilitySpec);

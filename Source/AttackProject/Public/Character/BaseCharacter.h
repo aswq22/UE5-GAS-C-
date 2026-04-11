@@ -7,12 +7,23 @@
 #include "AbilitySystemInterface.h"
 #include "Interface/CombatInterface.h"
 #include "MotionWarpingComponent.h"
+
 #include "BaseCharacter.generated.h"
 class  UAbilitySystemComponent;
 class UAttributeSet;
 class UGameplayEffect;
 class UGameplayAbility;
+USTRUCT(BlueprintType)
+struct FStartupAbilityData
+{
+	GENERATED_BODY()
 
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	TSubclassOf<UGameplayAbility> AbilityClass;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	int32 AbilityLevel = 1;
+};
 UCLASS()
 class ATTACKPROJECT_API ABaseCharacter : public ACharacter,public IAbilitySystemInterface,public ICombatInterface
 {
@@ -28,7 +39,9 @@ public:
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 	virtual FVector GetCombatSocket() override;
+	virtual UAnimMontage* GetHitReactMontage_Implementation() override;
 	FORCEINLINE UAttributeSet* GetAttribute() const { return AttributeSet; };
+	
 protected:
 	// Called when the game starts or when spawned
 	UPROPERTY()
@@ -45,8 +58,11 @@ protected:
 	FName WeaponSocketName;
 	UPROPERTY(EditAnywhere,BlueprintReadWrite)
 	UMotionWarpingComponent *MotionWarping;
+	UPROPERTY(EditAnywhere, Category = "Abilities")
+	//TArray<TSubclassOf<UGameplayAbility>> StartupAbilities;
+	TArray<FStartupAbilityData> StartupAbilities;
 	void ApplyEffectToSelf(TSubclassOf<UGameplayEffect> GameplayEffectClass,float level) const;
-	void InitializeDefaultAttributes() const;
+	virtual void InitializeDefaultAttributes() const;
 
 	virtual void BeginPlay() override;
 	virtual void InitAbilityInfo();
@@ -55,6 +71,9 @@ protected:
 private:
 	UPROPERTY(EditAnywhere)
 	USkeletalMeshComponent *Weapon;
-	UPROPERTY(EditAnywhere, Category = "Abilities")
-	TArray<TSubclassOf<UGameplayAbility>> StartupAbilities;
+	UPROPERTY(EditAnywhere)
+	TObjectPtr<UAnimMontage> HitReactMontage;
+
+
+
 };

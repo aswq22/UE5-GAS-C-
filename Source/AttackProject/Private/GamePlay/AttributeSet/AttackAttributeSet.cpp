@@ -23,20 +23,20 @@ UAttackAttributeSet::UAttackAttributeSet()
 	映射表：GameplayTag → 获取 Attribute 的函数指针
 	*/
 	const FAttackGameTags& GameplayTags = FAttackGameTags::Get();
-	
-	
+
+
 	TagtoFunctionPtr.Add(GameplayTags.Attribute_Primary_Strength, GetStrengthAttribute);
 	TagtoFunctionPtr.Add(GameplayTags.Attribute_Primary_Reslience, GetResilenceAttribute);
 	TagtoFunctionPtr.Add(GameplayTags.Attribute_Primary_Intelligence, GetIntelligenceAttribute);
 	TagtoFunctionPtr.Add(GameplayTags.Attribute_Primary_Vigor, GetVigorAttribute);
-	TagtoFunctionPtr.Add(GameplayTags.Attribute_Secondary_Armor,GetArmorAttribute);
+	TagtoFunctionPtr.Add(GameplayTags.Attribute_Secondary_Armor, GetArmorAttribute);
 	TagtoFunctionPtr.Add(GameplayTags.Attribute_Secondary_ArmorPenetration, GetArmorPenetrationAttribute);
 	TagtoFunctionPtr.Add(GameplayTags.Attribute_Secondary_BlockChance, GetBlockChanceAttribute);
 	TagtoFunctionPtr.Add(GameplayTags.Attribute_Secondary_CriticalHitChance, GetCriticalHitChanceAttribute);
 	TagtoFunctionPtr.Add(GameplayTags.Attribute_Secondary_CriticalHitDamage, GetCriticalHitDamageAttribute);
 	TagtoFunctionPtr.Add(GameplayTags.Attribute_Secondary_CriticalHitResistance, GetCriticalResistanceAttribute);
 	TagtoFunctionPtr.Add(GameplayTags.Attribute_Secondary_HealthRengeneration, GetHealthRegenerationAttribute);
-	TagtoFunctionPtr.Add(GameplayTags.Attribute_Secondary_ManaRengeneration ,GetManaRegenerationAttribute);
+	TagtoFunctionPtr.Add(GameplayTags.Attribute_Secondary_ManaRengeneration, GetManaRegenerationAttribute);
 	TagtoFunctionPtr.Add(GameplayTags.Attribute_Secondary_MaxHealth, GetMaxHealthAttribute);
 	TagtoFunctionPtr.Add(GameplayTags.Attribute_Secondary_MaxMana, GetMaxManaAttribute);
 }
@@ -56,16 +56,36 @@ void UAttackAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCall
 {
 
 	Super::PostGameplayEffectExecute(Data);
+
+	FEffectProperties EffectProperties;
+	SetEffectProperties(Data, EffectProperties);
 	if (Data.EvaluatedData.Attribute == GetHealthAttribute())
 	{
 		SetHealth(FMath::Clamp(GetHealth(), 0.f, GetMaxHealth()));
+		UE_LOG(LogTemp, Warning, TEXT("Change Health on %s:%f"), *EffectProperties.TargetAvatarActor->GetName(), GetHealth());
 	}
 	if (Data.EvaluatedData.Attribute == GetManaAttribute())
 	{
 		SetMana(FMath::Clamp(GetMana(), 0.f, GetMaxMana()));
 	}
-	FEffectProperties EffectProperties;
-	SetEffectProperties(Data,EffectProperties);
+	if (Data.EvaluatedData.Attribute == GetIncomingDamageAttribute()) {
+		const float LocalIncomingDamage = GetIncomingDamage();
+		SetIncomingDamage(0.f);
+		if (LocalIncomingDamage > 0.f)
+		{
+			const float NewHealth = GetHealth() - LocalIncomingDamage;
+			SetHealth(FMath::Clamp(NewHealth, 0.f, GetMaxHealth()));
+
+			const bool bFatal = NewHealth <= 0.f;
+			if (!bFatal) {
+				FGameplayTagContainer TagConatiner;
+				TagConatiner.AddTag(FAttackGameTags::Get().HitReact);
+				EffectProperties.TargetASC->TryActivateAbilitiesByTag(TagConatiner);
+			}
+
+
+		}
+	}
 	
 }	
 

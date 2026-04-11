@@ -13,7 +13,7 @@ DECLARE_MULTICAST_DELEGATE_OneParam(FEffectAssetTags,const FGameplayTagContainer
  * 
  */
 
-
+struct FStartupAbilityData;
 UCLASS()
 class ATTACKPROJECT_API UAttackAbilitySystemComponent : public UAbilitySystemComponent
 {
@@ -23,7 +23,7 @@ public:
 	FEffectAssetTags EffectAssetTags;
 	UFUNCTION(Server, Reliable)
 	void ServerApplyGameplayEffectToSelf( TSubclassOf<UGameplayEffect> GameplayEffectClass);
-	void AddCharacterAbiilties(const TArray<TSubclassOf<UGameplayAbility>>& StartupAbilities);
+	void AddCharacterAbiilties(const TArray<FStartupAbilityData>& StartupAbilities);
 	void AbilityInputTagHeld(const FGameplayTag& InputTag);
 	void AbilityInputTagReleased(const FGameplayTag& InputTag);
 protected:

@@ -114,6 +114,12 @@ public:
 	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_ManaRegeneration, Category = "Vitial Attribute")
 	FGameplayAttributeData ManaRegeneration;
 	ATTRIBUTE_ACCESSORS(UAttackAttributeSet, ManaRegeneration);
+
+	/*Meta Attribute*/
+	UPROPERTY(BlueprintReadOnly,  Category = "Meta Attribute")
+	FGameplayAttributeData IncomingDamage;
+	ATTRIBUTE_ACCESSORS(UAttackAttributeSet, IncomingDamage);
+
 	TMap <FGameplayTag, FAttributeSignature> TagtoAttributes;//标签与属性的映射表
 	TMap <FGameplayTag, TstaticFunPtr<FGameplayAttribute()>> TagtoFunctionPtr;
 	//TMap <FGameplayTag,FGameplayAttribute(*)()> TagtoFunctionPtr;

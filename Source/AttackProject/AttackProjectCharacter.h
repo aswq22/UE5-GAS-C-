@@ -15,6 +15,7 @@ class UCameraComponent;
 class UInputMappingContext;
 class UInputAction;
 struct FInputActionValue;
+class UUProjectilePoolComponent;
 
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 
@@ -54,6 +55,8 @@ protected:
 	virtual void BeginPlay();
 	UPROPERTY(BlueprintReadOnly)
 	float GroundSpeed;
+	UPROPERTY(EditAnywhere)
+	TObjectPtr<UUProjectilePoolComponent> ProjectilePool;
 
 	virtual void InitAbilityInfo() override;
 	//TScriptInterface<IEnemyInterface> LastActor;
@@ -85,15 +88,20 @@ private:
 
 	TScriptInterface<IEnemyInterface> ThisActor;
 	TScriptInterface<IEnemyInterface> SelectActor;
+
 	UPROPERTY(EditAnywhere)
 	ETargetLockedState TargetLockedState = ETargetLockedState::ELS_UnTargetLocked;
 	UPROPERTY(EditAnywhere)
 	float LoseRadius = 1600.f;
 	UPROPERTY(EditAnywhere)
 	float TraceRadius = 1600.f;
+	UPROPERTY(EditAnywhere)
+	float TargetTraceInterval = 0.08f;
+	float TargetTraceElapsed = 0.f;
 	bool IsEightMove = false;
-	void TargetTrace();
+	void TargetTrace(bool bNeedSort = false);
 	void SetEightMove(bool NewIsEightMove);
+
 	
 };
 

@@ -176,7 +176,7 @@ void AAttackPlayerController::SetupInputComponent()
 	EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Completed, this, &AAttackPlayerController::StopJumping);
 	//Locked
 	EnhancedInputComponent->BindAction(LockedAction, ETriggerEvent::Started, this, &AAttackPlayerController::TargetLock);
-	EnhancedInputComponent->BindAction(SelectAction, ETriggerEvent::Triggered, this, &AAttackPlayerController::SelectTarget);
+	EnhancedInputComponent->BindAction(SelectAction, ETriggerEvent::Started, this, &AAttackPlayerController::SelectTarget);
 	//show cursor
 	EnhancedInputComponent->BindAction(ShowCursorAction, ETriggerEvent::Started, this, &AAttackPlayerController::ToggleCursor);
 	//input tag

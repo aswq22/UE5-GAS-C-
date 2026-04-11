@@ -18,6 +18,7 @@
 #include "GamePlay/AttributeSet/AttackAttributeSet.h"
 #include "UI/HUD/AttackHUD.h"
 #include "AbilitySystemComponent.h"
+#include "Actor/Pool/UProjectilePoolComponent.h"
 DEFINE_LOG_CATEGORY(LogTemplateCharacter);
 
 //////////////////////////////////////////////////////////////////////////
@@ -32,7 +33,7 @@ AAttackProjectCharacter::AAttackProjectCharacter()
 	bUseControllerRotationPitch = false;
 	bUseControllerRotationYaw = false;
 	bUseControllerRotationRoll = false;
-
+	ProjectilePool = CreateDefaultSubobject<UUProjectilePoolComponent>("ProjectilePool");
 	// Configure character movement
 	GetCharacterMovement()->bOrientRotationToMovement = true; // Character moves in the direction of input...	
 	GetCharacterMovement()->RotationRate = FRotator(0.0f, 1200.0f, 0.0f); // ...at this rotation rate
@@ -73,10 +74,21 @@ void AAttackProjectCharacter::Tick(float DeltaTime)
 	//	GetCharacterMovement()->bOrientRotationToMovement = true;
 	//	bUseControllerRotationYaw = false;
 	//}
-	TargetTrace();
+	// 未锁定时，低频刷新候选目标
+	if (TargetLockedState == ETargetLockedState::ELS_UnTargetLocked)
+	{
+		TargetTraceElapsed += DeltaTime;
+		if (TargetTraceElapsed >= TargetTraceInterval)
+		{
+			TargetTrace(false);   // 不排序，只找当前最佳目标
+			TargetTraceElapsed = 0.f;
+		}
+	}
+
+	// 锁定状态只检查当前目标是否丢失
 	AActor* Actor = Cast<AActor>(SelectActor.GetObject());
 	if (TargetLockedState == ETargetLockedState::ELS_TargetLocked && Actor) {
-		float Dis_Select = FVector::DistSquared(GetActorLocation(),Actor->GetActorLocation());
+		const float Dis_Select = FVector::DistSquared(GetActorLocation(),Actor->GetActorLocation());
 		
 		if (Dis_Select > LoseRadius* LoseRadius) {
 			SelectActor->UnHighLight();
@@ -135,14 +147,16 @@ void AAttackProjectCharacter::InitAbilityInfo()
 		}
 	}
 	InitializeDefaultAttributes();
+
 }
 void AAttackProjectCharacter::LockedTarget()
 {
 	if (!IsLocallyControlled()) return;
+	TargetTrace(false);// 锁定前刷新一次当前最佳目标
 	if (GetThisActor()) {
 		SetSelectActor(GetThisActor());
-		ThisActor->UnHighLight();
-		LastActor->UnHighLight();
+		if (ThisActor) ThisActor->UnHighLight();
+		if (LastActor) LastActor->UnHighLight();
 		SelectActor->HightLight(0.f);
 		TargetLockedState = ETargetLockedState::ELS_TargetLocked;
 		SetEightMove(true);
@@ -161,8 +175,10 @@ void AAttackProjectCharacter::UnLockedTarget()
 void AAttackProjectCharacter::TargetSwitch()
 {
 	if (!IsLocallyControlled()) return;
+	if (SelectActor == nullptr) return;
+	TargetTrace(true);   // 只在这里需要排序
 	if (!FilteredActors.IsEmpty()) {
-		if (SelectActor == nullptr) return;
+
 		int32 CurrentIndex = FilteredActors.IndexOfByKey(SelectActor.GetObject());
 		SelectActor->UnHighLight();
 		if (CurrentIndex == INDEX_NONE)
@@ -177,9 +193,10 @@ void AAttackProjectCharacter::TargetSwitch()
 	}
 }
 
-void AAttackProjectCharacter::TargetTrace()
+void AAttackProjectCharacter::TargetTrace(bool bNeedSort)
 {
 	if (!IsLocallyControlled()) return;
+
 	TArray<AActor*> HitActor;
 	TArray<TEnumAsByte<EObjectTypeQuery>> ObjectType;
 	TArray<AActor*> ActorsToIgnore;
@@ -199,30 +216,37 @@ void AAttackProjectCharacter::TargetTrace()
 	CameraForward.Z = 0;
 	CameraForward.Normalize();
 
-	FilteredActors.Empty();
-
+	FilteredActors.Reset(HitActor.Num());
+	AActor* BestActor = nullptr;
+	float BestDistSq = MAX_flt;
+	const FVector MyLocation = GetActorLocation();
 	for (AActor* Actor : HitActor)
 	{
 		if (!Actor) continue;
 		if (!Actor->ActorHasTag("Enemy")) continue;
-		FVector ToActor = Actor->GetActorLocation() - GetActorLocation();
+		FVector ToActor = Actor->GetActorLocation() - MyLocation;
 		ToActor.Z = 0;
 		ToActor.Normalize();
-
-		if (FVector::DotProduct(CameraForward, ToActor) >= 0.f) // ±90°范围
+		if (FVector::DotProduct(CameraForward, ToActor) < 0.f) continue;
+		FilteredActors.Add(Actor);
+		const float DistSq = FVector::DistSquared2D(MyLocation, Actor->GetActorLocation());
+		if (DistSq < BestDistSq)
 		{
-			FilteredActors.Add(Actor);
+			BestDistSq = DistSq;
+			BestActor = Actor;
 		}
 	}
+	if (bNeedSort && FilteredActors.Num() > 1) {
+		// 按距离排序
+		FilteredActors.Sort([this](const AActor& A, const AActor& B) {
+			return FVector::DistSquared(GetActorLocation(), A.GetActorLocation()) <
+				FVector::DistSquared(GetActorLocation(), B.GetActorLocation());
+			});
+	}
 
-	// 按距离排序
-	FilteredActors.Sort([this](const AActor& A, const AActor& B) {
-		return FVector::DistSquared(GetActorLocation(), A.GetActorLocation()) <
-			FVector::DistSquared(GetActorLocation(), B.GetActorLocation());
-		});
 
 	LastActor = ThisActor;
-	ThisActor = FilteredActors.Num() > 0 ? FilteredActors[0] : nullptr;
+	ThisActor = BestActor;
 	if (TargetLockedState == ETargetLockedState::ELS_TargetLocked) return;
 	if (LastActor == nullptr) {
 		if (ThisActor != nullptr) {

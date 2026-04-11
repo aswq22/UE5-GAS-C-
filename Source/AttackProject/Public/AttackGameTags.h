@@ -30,6 +30,12 @@ public:
 	FGameplayTag InputTag_2;
 	FGameplayTag InputTag_3;
 	FGameplayTag InputTag_4;
+
+	FGameplayTag Damage;
+	FGameplayTag HitReact;
+
+	FGameplayTag Event_MeleeAttack;
+	FGameplayTag Event_RangedAttack;
 protected:
 
 private:

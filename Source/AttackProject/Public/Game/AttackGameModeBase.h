@@ -5,7 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
 #include "AttackGameModeBase.generated.h"
-
+class UCharaterClassInfo;
 /**
  * 
  */
@@ -13,5 +13,7 @@ UCLASS()
 class ATTACKPROJECT_API AAttackGameModeBase : public AGameModeBase
 {
 	GENERATED_BODY()
-	
+public:
+	UPROPERTY(EditDefaultsOnly, Category = "Character Class Defaults")
+	TObjectPtr<UCharaterClassInfo> CharacterClassInfo;
 };

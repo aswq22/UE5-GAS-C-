@@ -20,8 +20,11 @@ void UTargetDataSelect::Activate()
 	}
 	else {
 		/*接受到网络同步数据时触发*/
+		/*是哪一个技能槽/技能实例在发这次请求*/
 		FGameplayAbilitySpecHandle SpecHandle = GetAbilitySpecHandle();
+		/*这是这个技能的哪一次激活*/
 		FPredictionKey PredictionKey  = GetActivationPredictionKey();
+		/*到 ASC 里，找到“这次技能激活对应的 TargetData 委托”，然后把我的回调绑上去*/
 		AbilitySystemComponent.Get()->AbilityTargetDataSetDelegate(SpecHandle, PredictionKey).AddUObject(this, &UTargetDataSelect::OnTargetReplicatedCallback);
 		const bool bCalledDelegate = AbilitySystemComponent->CallReplicatedTargetDataDelegatesIfSet(SpecHandle, PredictionKey);
 		if (!bCalledDelegate) {

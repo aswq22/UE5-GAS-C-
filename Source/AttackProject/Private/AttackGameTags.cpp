@@ -69,4 +69,17 @@ void FAttackGameTags::InitializeNativeGameplayTags()
 	GameplayTags.InputTag_4 = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("InputTag.4"),
 		FString("input 4 button"));
+
+	GameplayTags.Damage = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Damage"),
+		FString("Damage"));
+	GameplayTags.HitReact = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("HitReact"),
+		FString("HitReact"));
+	GameplayTags.Event_MeleeAttack = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Event.MeleeAttack"),
+		FString("Animation event for melee attack impact"));
+	GameplayTags.Event_RangedAttack = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Event.RangedAttack"),
+		FString("Animation event for ranged attack fire"));
 }

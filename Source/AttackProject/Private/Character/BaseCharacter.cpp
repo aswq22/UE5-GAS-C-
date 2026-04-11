@@ -6,11 +6,14 @@
 #include "GameplayEffect.h"
 #include "Components/CapsuleComponent.h"
 #include "GamePlay/AbilitySystem/AttackAbilitySystemComponent.h"
+
 // Sets default values
 ABaseCharacter::ABaseCharacter()
 {
  	// Set this character to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
+	GetCapsuleComponent()->SetGenerateOverlapEvents(false);
+	GetMesh()->SetGenerateOverlapEvents(true);
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECollisionChannel::ECC_Camera, ECollisionResponse::ECR_Ignore);
 	GetMesh()->SetCollisionResponseToChannel(ECollisionChannel::ECC_Camera, ECollisionResponse::ECR_Ignore);
 	MotionWarping= CreateDefaultSubobject<UMotionWarpingComponent>("MotionWarping");
@@ -18,6 +21,7 @@ ABaseCharacter::ABaseCharacter()
 	Weapon->SetupAttachment(GetMesh(),FName("WeaponSocket"));
 	Weapon->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Weapon->SetCollisionResponseToChannel(ECollisionChannel::ECC_Camera, ECollisionResponse::ECR_Ignore);
+	
 }
 
 void ABaseCharacter::ApplyEffectToSelf(TSubclassOf<UGameplayEffect> GameplayEffectClass, float level) const
@@ -83,5 +87,10 @@ FVector ABaseCharacter::GetCombatSocket()
 		return Weapon->GetSocketLocation(WeaponSocketName);
 	}
 	return FVector();
+}
+
+UAnimMontage* ABaseCharacter::GetHitReactMontage_Implementation()
+{
+	return HitReactMontage;
 }
 

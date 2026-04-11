@@ -10,6 +10,7 @@
  * 
  */
 class AAttackProectile;
+class UGameplayEffect;
 UCLASS()
 class ATTACKPROJECT_API UAttackProjectileSpell : public UAttackGameplayAbility
 {
@@ -19,7 +20,11 @@ protected:
 	UFUNCTION(BlueprintCallable)
 	void SpawnProjectile(const FVector&ProjectileTargetLocation);
 
+
 	UPROPERTY(EditAnywhere,BlueprintReadOnly)
 	TSubclassOf<AAttackProectile> ProjectileClass;
+	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly)
+	TSubclassOf<UGameplayEffect> DamageEffectClass;
+
 
 };

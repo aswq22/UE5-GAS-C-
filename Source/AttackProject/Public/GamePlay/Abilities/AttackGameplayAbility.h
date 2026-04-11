@@ -6,26 +6,35 @@
 #include "Abilities/GameplayAbility.h"
 #include "AttackGameplayAbility.generated.h"
 
+class UGameplayEffect;
+
 /*
-    Input / Event
-          ↓
-    TryActivateAbility()
-          ↓
-    CanActivateAbility()  (检查是否能用)
-          ↓
-    CallActivateAbility()
-          ↓
-    ActivateAbility()     ← 你自己写逻辑
-          ↓
-    CommitAbility()       (扣蓝 / 开CD)
-          ↓
-    EndAbility()          (技能结束)
- */
+    Input/Event
+        -> TryActivateAbility()
+        -> CanActivateAbility()
+        -> CallActivateAbility()
+        -> ActivateAbility()
+        -> CommitAbility()
+        -> EndAbility()
+*/
 UCLASS()
 class ATTACKPROJECT_API UAttackGameplayAbility : public UGameplayAbility
 {
 	GENERATED_BODY()
 public:
-	UPROPERTY(EditDefaultsOnly, Category = "Input");
+
+	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	FGameplayTag StartupInputTag;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Damage")
+	FScalableFloat Damage;
+
+protected:
+	UFUNCTION(BlueprintCallable, Category = "Attack|Ability")
+	AActor* GetTargetActorFromAvatar() const;
+
+	UFUNCTION(BlueprintCallable, Category = "Attack|Ability")
+	FVector GetTargetLocationFromAvatar(float FallbackDistance = 600.f) const;
+
+	FGameplayEffectSpecHandle MakeDamageEffectSpecHandle(TSubclassOf<UGameplayEffect> DamageEffectClass) const;
 };
